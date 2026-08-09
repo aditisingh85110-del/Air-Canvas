@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>✨ Air Canvas</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+            font-family: Arial, sans-serif;
+        }
+
+        /* =========================
+           CAMERA
+        ========================= */
+
+        #camera {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100vw;
+            height: 100vh;
+
+            object-fit: cover;
+
+            transform: scaleX(-1);
+
+            z-index: 1;
+        }
+
+
+        /* =========================
+           CANVAS
+        ========================= */
+
+        #canvas {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100vw;
+            height: 100vh;
+
+            transform: scaleX(-1);
+
+            z-index: 2;
+
+            pointer-events: none;
+        }
+
+
+        /* =========================
+           TITLE
+        ========================= */
+
+        #title {
+            position: fixed;
+
+            top: 18px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            z-index: 20;
+
+            color: white;
+
+            font-size: 30px;
+
+            font-weight: bold;
+
+            text-shadow: 0 2px 10px black;
+        }
+
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        #status {
+            position: fixed;
+
+            top: 65px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            z-index: 20;
+
+            color: white;
+
+            font-size: 16px;
+
+            padding: 7px 16px;
+
+            border-radius: 20px;
+
+            background: rgba(0, 0, 0, 0.65);
+
+            pointer-events: none;
+        }
+
+
+        /* =========================
+           CONTROL PANEL
+        ========================= */
+
+        #controls {
+
+            position: fixed;
+
+            bottom: 20px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            z-index: 100;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding: 12px 16px;
+
+            background: rgba(0, 0, 0, 0.78);
+
+            border-radius: 40px;
+
+            box-shadow:
+                0 5px 25px rgba(0,0,0,0.5);
+        }
+
+
+        /* =========================
+           COLOR BUTTON
+        ========================= */
+
+        .color {
+
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+
+            border: 3px solid white;
+
+            cursor: pointer;
+
+            padding: 0;
+
+            transition: 0.2s;
+        }
+
+
+        #red {
+            background: red;
+        }
+
+        #blue {
+            background: blue;
+        }
+
+        #green {
+            background: limegreen;
+        }
+
+        #yellow {
+            background: yellow;
+        }
+
+        #pink {
+            background: hotpink;
+        }
+
+
+        /* Selected color */
+
+        .color.selected {
+
+            transform: scale(1.2);
+
+            box-shadow:
+                0 0 15px white;
+        }
+
+
+        /* =========================
+           SHAPE BUTTONS
+        ========================= */
+
+        .shape {
+
+            width: 48px;
+            height: 48px;
+
+            border-radius: 50%;
+
+            border: 3px solid white;
+
+            background: white;
+
+            font-size: 25px;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            transition: 0.2s;
+        }
+
+
+        /* Selected shape */
+
+        .shape.selected {
+
+            transform: scale(1.15);
+
+            box-shadow:
+                0 0 15px white;
+
+            background: #eeeeee;
+        }
+
+
+        /* =========================
+           CLEAR BUTTON
+        ========================= */
+
+        #clear {
+
+            padding: 10px 16px;
+
+            border: none;
+
+            border-radius: 22px;
+
+            background: white;
+
+            color: black;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+
+        .color:hover,
+        .shape:hover,
+        #clear:hover {
+
+            transform: scale(1.08);
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         CAMERA
+    ========================= -->
+
+    <video
+        id="camera"
+        autoplay
+        playsinline>
+    </video>
+
+
+    <!-- =========================
+         DRAWING CANVAS
+    ========================= -->
+
+    <canvas id="canvas"></canvas>
+
+
+    <!-- =========================
+         TITLE
+    ========================= -->
+
+    <div id="title">
+
+        ✨ Air Canvas
+
+    </div>
+
+
+    <!-- =========================
+         STATUS
+    ========================= -->
+
+    <div id="status">
+
+        🔍 Show your hand
+
+    </div>
+
+
+    <!-- =========================
+         CONTROLS
+    ========================= -->
+
+    <div id="controls">
+
+
+        <!-- =====================
+             COLORS
+        ====================== -->
+
+        <button
+            class="color selected"
+            id="red"
+            data-color="red"
+            title="Red">
+        </button>
+
+
+        <button
+            class="color"
+            id="blue"
+            data-color="blue"
+            title="Blue">
+        </button>
+
+
+        <button
+            class="color"
+            id="green"
+            data-color="limegreen"
+            title="Green">
+        </button>
+
+
+        <button
+            class="color"
+            id="yellow"
+            data-color="yellow"
+            title="Yellow">
+        </button>
+
+
+        <button
+            class="color"
+            id="pink"
+            data-color="hotpink"
+            title="Pink">
+        </button>
+
+
+        <!-- =====================
+             FLOWER
+        ====================== -->
+
+        <button
+            class="shape selected"
+            data-shape="flower"
+            title="Flower">
+
+            🌸
+
+        </button>
+
+
+        <!-- =====================
+             STAR
+        ====================== -->
+
+        <button
+            class="shape"
+            data-shape="star"
+            title="Star">
+
+            ⭐
+
+        </button>
+
+
+        <!-- =====================
+             SPARKLE
+        ====================== -->
+
+        <button
+            class="shape"
+            data-shape="sparkle"
+            title="Sparkle">
+
+            ✨
+
+        </button>
+
+
+        <!-- =====================
+             HEART
+        ====================== -->
+
+        <button
+            class="shape"
+            data-shape="heart"
+            title="Heart">
+
+            💖
+
+        </button>
+
+
+        <!-- =====================
+             CLEAR
+        ====================== -->
+
+        <button id="clear">
+
+            🗑️ Clear
+
+        </button>
+
+
+    </div>
+
+
+    <!-- =========================
+         MEDIAPIPE LIBRARIES
+    ========================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+
+    <script>
+
+
+        // ==========================================
+        // HTML ELEMENTS
+        // ==========================================
+
+        const video =
+            document.getElementById("camera");
+
+        const canvas =
+            document.getElementById("canvas");
+
+        const ctx =
+            canvas.getContext("2d");
+
+        const status =
+            document.getElementById("status");
+
+        const clearButton =
+            document.getElementById("clear");
+
+        const colorButtons =
+            document.querySelectorAll(".color");
+
+        const shapeButtons =
+            document.querySelectorAll(".shape");
+
+
+        // ==========================================
+        // CANVAS SIZE
+        // ==========================================
+
+        function resizeCanvas() {
+
+            canvas.width =
+                window.innerWidth;
+
+            canvas.height =
+                window.innerHeight;
+
+        }
+
+        resizeCanvas();
+
+
+        // ==========================================
+        // CURRENT COLOR
+        // ==========================================
+
+        let currentColor = "red";
+
+
+        // ==========================================
+        // CURRENT SHAPE
+        // ==========================================
+
+        let currentShape = "flower";
+
+
+        // ==========================================
+        // FLOWER SIZE
+        // ==========================================
+
+        const shapeSize = 30;
+
+
+        // ==========================================
+        // DISTANCE BETWEEN SHAPES
+        // ==========================================
+
+        const shapeSpacing = 20;
+
+
+        // ==========================================
+        // PREVIOUS FINGER POSITION
+        // ==========================================
+
+        let previousX = null;
+
+        let previousY = null;
+
+
+        // ==========================================
+        // COLOR SELECTION
+        // ==========================================
+
+        colorButtons.forEach(
+            function(button) {
+
+                button.addEventListener(
+                    "click",
+                    function() {
+
+
+                        currentColor =
+                            this.dataset.color;
+
+
+                        // Remove selected
+
+                        colorButtons.forEach(
+                            function(btn) {
+
+                                btn.classList.remove(
+                                    "selected"
+                                );
+
+                            }
+                        );
+
+
+                        // Select clicked color
+
+                        this.classList.add(
+                            "selected"
+                        );
+
+
+                        console.log(
+                            "Color:",
+                            currentColor
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        // ==========================================
+        // SHAPE SELECTION
+        // ==========================================
+
+        shapeButtons.forEach(
+            function(button) {
+
+                button.addEventListener(
+                    "click",
+                    function() {
+
+
+                        currentShape =
+                            this.dataset.shape;
+
+
+                        // Remove selected
+
+                        shapeButtons.forEach(
+                            function(btn) {
+
+                                btn.classList.remove(
+                                    "selected"
+                                );
+
+                            }
+                        );
+
+
+                        // Select clicked shape
+
+                        this.classList.add(
+                            "selected"
+                        );
+
+
+                        console.log(
+                            "Shape:",
+                            currentShape
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        // ==========================================
+        // DRAW SHAPE
+        // ==========================================
+
+        function drawShape(x, y) {
+
+
+            ctx.save();
+
+
+            // Set color
+
+            ctx.fillStyle =
+                currentColor;
+
+
+            // Set font
+
+            ctx.font =
+                shapeSize +
+                "px Arial";
+
+
+            ctx.textAlign =
+                "center";
+
+
+            ctx.textBaseline =
+                "middle";
+
+
+            // ==================================
+            // FLOWER
+            // ==================================
+
+            if (
+                currentShape === "flower"
+            ) {
+
+                ctx.fillText(
+                    "🌸",
+                    x,
+                    y
+                );
+
+            }
+
+
+            // ==================================
+            // STAR
+            // ==================================
+
+            else if (
+                currentShape === "star"
+            ) {
+
+                ctx.fillText(
+                    "⭐",
+                    x,
+                    y
+                );
+
+            }
+
+
+            // ==================================
+            // SPARKLE
+            // ==================================
+
+            else if (
+                currentShape === "sparkle"
+            ) {
+
+                ctx.fillText(
+                    "✨",
+                    x,
+                    y
+                );
+
+            }
+
+
+            // ==================================
+            // HEART
+            // ==================================
+
+            else if (
+                currentShape === "heart"
+            ) {
+
+                ctx.fillText(
+                    "💖",
+                    x,
+                    y
+                );
+
+            }
+
+
+            ctx.restore();
+
+        }
+
+
+        // ==========================================
+        // DRAW CONTINUOUS SHAPES
+        // ==========================================
+
+        function drawShapeLine(
+            startX,
+            startY,
+            endX,
+            endY
+        ) {
+
+
+            // Calculate movement
+
+            const dx =
+                endX - startX;
+
+            const dy =
+                endY - startY;
+
+
+            // Calculate distance
+
+            const distance =
+                Math.sqrt(
+                    dx * dx +
+                    dy * dy
+                );
+
+
+            // Number of shapes
+
+            const count =
+                Math.max(
+                    1,
+                    Math.ceil(
+                        distance /
+                        shapeSpacing
+                    )
+                );
+
+
+            // Place shapes between
+            // previous and current position
+
+            for (
+                let i = 1;
+                i <= count;
+                i++
+            ) {
+
+
+                const progress =
+                    i / count;
+
+
+                const x =
+                    startX +
+                    dx * progress;
+
+
+                const y =
+                    startY +
+                    dy * progress;
+
+
+                drawShape(
+                    x,
+                    y
+                );
+
+            }
+
+        }
+
+
+        // ==========================================
+        // CLEAR
+        // ==========================================
+
+        clearButton.addEventListener(
+            "click",
+            function() {
+
+
+                ctx.clearRect(
+
+                    0,
+                    0,
+
+                    canvas.width,
+                    canvas.height
+
+                );
+
+
+                previousX = null;
+
+                previousY = null;
+
+
+                status.innerText =
+                    "🧹 Canvas cleared";
+
+            }
+        );
+
+
+        // ==========================================
+        // START CAMERA
+        // ==========================================
+
+        navigator.mediaDevices
+            .getUserMedia({
+
+                video: true
+
+            })
+
+            .then(
+                function(stream) {
+
+                    video.srcObject =
+                        stream;
+
+                }
+            )
+
+            .catch(
+                function(error) {
+
+                    console.log(
+                        "Camera error:",
+                        error
+                    );
+
+
+                    status.innerText =
+                        "❌ Camera access denied";
+
+                }
+            );
+
+
+        // ==========================================
+        // MEDIAPIPE HANDS
+        // ==========================================
+
+        const hands =
+            new Hands({
+
+                locateFile:
+                    function(file) {
+
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+
+                    }
+
+            });
+
+
+        // ==========================================
+        // SETTINGS
+        // ==========================================
+
+        hands.setOptions({
+
+            maxNumHands: 1,
+
+            modelComplexity: 1,
+
+            minDetectionConfidence: 0.7,
+
+            minTrackingConfidence: 0.7
+
+        });
+
+
+        // ==========================================
+        // HAND RESULTS
+        // ==========================================
+
+        hands.onResults(
+            function(results) {
+
+
+                // ==================================
+                // NO HAND
+                // ==================================
+
+                if (
+                    !results.multiHandLandmarks ||
+                    results.multiHandLandmarks.length === 0
+                ) {
+
+
+                    status.innerText =
+                        "🔍 Show your hand";
+
+
+                    previousX = null;
+
+                    previousY = null;
+
+
+                    return;
+
+                }
+
+
+                // ==================================
+                // GET HAND
+                // ==================================
+
+                const hand =
+                    results.multiHandLandmarks[0];
+
+
+                // ==================================
+                // INDEX FINGER
+                // ==================================
+
+                const indexTip =
+                    hand[8];
+
+                const indexPIP =
+                    hand[6];
+
+
+                // ==================================
+                // CHECK INDEX FINGER
+                // ==================================
+
+                const isPointing =
+                    indexTip.y <
+                    indexPIP.y;
+
+
+                // ==================================
+                // SCREEN POSITION
+                // ==================================
+
+                const x =
+                    indexTip.x *
+                    canvas.width;
+
+
+                const y =
+                    indexTip.y *
+                    canvas.height;
+
+
+                // ==================================
+                // DRAWING
+                // ==================================
+
+                if (isPointing) {
+
+
+                    status.innerText =
+                        "☝️ Drawing";
+
+
+                    // First point
+
+                    if (
+                        previousX === null
+                    ) {
+
+
+                        drawShape(
+                            x,
+                            y
+                        );
+
+
+                        previousX = x;
+
+                        previousY = y;
+
+
+                        return;
+
+                    }
+
+
+                    // Draw shapes between
+                    // previous and current point
+
+                    drawShapeLine(
+
+                        previousX,
+                        previousY,
+
+                        x,
+                        y
+
+                    );
+
+
+                    // Save position
+
+                    previousX = x;
+
+                    previousY = y;
+
+                }
+
+
+                // ==================================
+                // FINGER DOWN
+                // ==================================
+
+                else {
+
+
+                    status.innerText =
+                        "✋ PAUSED";
+
+
+                    previousX = null;
+
+                    previousY = null;
+
+                }
+
+            }
+        );
+
+
+        // ==========================================
+        // CAMERA → MEDIAPIPE
+        // ==========================================
+
+        const camera =
+            new Camera(
+
+                video,
+
+                {
+
+                    onFrame:
+                        async function() {
+
+                            await hands.send({
+
+                                image: video
+
+                            });
+
+                        },
+
+                    width: 1280,
+
+                    height: 720
+
+                }
+
+            );
+
+
+        camera.start();
+
+
+        // ==========================================
+        // RESIZE
+        // ==========================================
+
+        window.addEventListener(
+            "resize",
+            function() {
+
+                resizeCanvas();
+
+                previousX = null;
+
+                previousY = null;
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>
